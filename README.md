@@ -24,6 +24,19 @@
 - MAE
 - RMSE
 - R2 Score
+# Screenshots
+
+## Swagger API
+
+![Swagger](screenshots/swagger_home.png)
+
+## Forecast Endpoint
+
+![Forecast API](screenshots/forecast_endpoint.png)
+
+## Forecast Plot
+
+![Forecast Plot](screenshots/forecast_plot.png)
 
 ## Run Project
 
