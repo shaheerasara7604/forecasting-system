@@ -1,6 +1,7 @@
 from sklearn.linear_model import LinearRegression
 from xgboost import XGBRegressor
 from prophet import Prophet
+from statsmodels.tsa.statespace.sarimax import SARIMAX
 import joblib
 
 
@@ -44,3 +45,16 @@ def train_prophet(df):
     joblib.dump(model, 'saved_models/prophet.pkl')
 
     return model
+
+
+def train_sarima(y_train):
+
+    model = SARIMAX(
+        y_train,
+        order=(1, 1, 1),
+        seasonal_order=(1, 1, 1, 12)
+    )
+
+    fitted_model = model.fit(disp=False)
+
+    return fitted_model

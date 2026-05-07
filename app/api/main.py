@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+import pandas as pd
 
 app = FastAPI()
 
@@ -7,5 +8,13 @@ app = FastAPI()
 def home():
 
     return {
-        "message": "Forecasting API Running"
+        "message": "Sales Forecasting API"
     }
+
+
+@app.get("/forecast")
+def get_forecast():
+
+    df = pd.read_csv("future_forecast.csv")
+
+    return df.to_dict(orient='records')

@@ -4,8 +4,8 @@ from app.services.trainer import *
 from app.services.forecasting import *
 from app.services.evaluator import *
 
-from sklearn.model_selection import train_test_split
 import matplotlib.pyplot as plt
+import pandas as pd
 
 
 df = load_data("data/raw/sales.xlsx")
@@ -14,46 +14,105 @@ df = handle_missing_dates(df)
 
 df = create_features(df)
 
-X = df[
-    [
-        'Year',
-        'Month',
-        'Day',
-        'DayOfWeek',
-        'WeekOfYear',
-        'Quarter'
-    ]
+features = [
+    'Year',
+    'Month',
+    'Day',
+    'DayOfWeek',
+    'WeekOfYear',
+    'Quarter',
+    'Lag_1',
+    'Lag_7',
+    'Lag_30',
+    'Rolling_Mean_7',
+    'Rolling_STD_7',
+    'Holiday'
 ]
+
+X = df[features]
 
 y = df['Sales']
 
-X_train, X_test, y_train, y_test = train_test_split(
-    X,
-    y,
-    test_size=0.2,
-    shuffle=False
+
+split_index = int(len(X) * 0.8)
+
+X_train = X[:split_index]
+
+X_test = X[split_index:]
+
+y_train = y[:split_index]
+
+y_test = y[split_index:]
+
+
+linear_model = train_linear_regression(X_train, y_train)
+
+linear_predictions = predict(linear_model, X_test)
+
+linear_rmse = evaluate(y_test, linear_predictions)
+
+
+xgb_model = train_xgboost(X_train, y_train)
+
+xgb_predictions = predict(xgb_model, X_test)
+
+xgb_rmse = evaluate(y_test, xgb_predictions)
+
+
+sarima_model = train_sarima(y_train)
+
+sarima_predictions = sarima_forecast(
+    sarima_model,
+    steps=len(y_test)
 )
 
-model = train_xgboost(X_train, y_train)
+sarima_rmse = evaluate(y_test, sarima_predictions)
 
-predictions = predict(model, X_test)
 
-evaluate(y_test, predictions)
+prophet_model = train_prophet(df)
+
+prophet_forecast_df = prophet_forecast(
+    prophet_model,
+    periods=56
+)
+
+results = {
+    "Linear Regression": linear_rmse,
+    "XGBoost": xgb_rmse,
+    "SARIMA": sarima_rmse
+}
+
+best_model = min(results, key=results.get)
+
+print("\nBest Model:", best_model)
+
+
+future_forecast = prophet_forecast_df[
+    ['ds', 'yhat']
+].tail(56)
+
+future_forecast.to_csv(
+    "future_forecast.csv",
+    index=False
+)
+
+print("\n8 Weeks Forecast Saved")
+
 
 plt.figure(figsize=(12, 6))
 
-plt.plot(y_test.values, label='Actual')
+plt.plot(
+    y_test.values,
+    label='Actual'
+)
 
-plt.plot(predictions, label='Predicted')
+plt.plot(
+    xgb_predictions,
+    label='Predicted'
+)
 
 plt.legend()
 
 plt.title("Sales Forecasting")
-
-plt.xlabel("Days")
-
-plt.ylabel("Sales")
-
-plt.savefig("forecast.png")
 
 plt.show()
