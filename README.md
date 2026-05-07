@@ -1,0 +1,31 @@
+# Sales Forecasting System
+
+## Technologies Used
+- Python
+- Pandas
+- Scikit-learn
+- XGBoost
+- Matplotlib
+- FastAPI
+
+## Features
+- Data preprocessing
+- Missing value handling
+- Feature engineering
+- Sales forecasting
+- Model evaluation
+- Forecast visualization
+
+## Models Used
+- Linear Regression
+- XGBoost
+
+## Evaluation Metrics
+- MAE
+- RMSE
+- R2 Score
+
+## Run Project
+
+```bash
+python run.py
